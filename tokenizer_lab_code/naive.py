@@ -12,7 +12,13 @@ def count_pairs(words: list[Word]) -> Counter[Pair]:
     例如 Word((b'a', b'a', b'a'), 3) 对 (b'a', b'a') 贡献 6。
     不计跨 Word 的 pair；不能修改输入。空输入返回空 Counter。
     """
-    raise NotImplementedError("TODO A1: count_pairs")
+    from . import common
+    counts: Counter[Pair] = Counter()
+    for word in words:
+        for pair, n in common.adjacent_pairs(word.tokens).items():
+            counts[pair] += n * word.frequency
+    return counts
+    # raise NotImplementedError("TODO A1: count_pairs")
 
 
 def select_pair(pair_counts: Counter[Pair]) -> Pair | None:
@@ -21,7 +27,11 @@ def select_pair(pair_counts: Counter[Pair]) -> Pair | None:
     平局按 pair 的 bytes 元组字典序取较大者，而不是按拼接后的 bytes。
     比较规则与插入顺序无关，不能修改输入。
     """
-    raise NotImplementedError("TODO A2: select_pair")
+    candidates = [(count, pair) for pair, count in pair_counts.items() if count > 0]
+    if not candidates:
+        return None
+    return max(candidates)[1]
+    # raise NotImplementedError("TODO A2: select_pair")
 
 
 def merge_sequence(sequence: Sequence, pair: Pair) -> Sequence:
@@ -30,7 +40,18 @@ def merge_sequence(sequence: Sequence, pair: Pair) -> Sequence:
     (a,a,a) 合并 (a,a) 得 (aa,a)，不是 (a,aa)，也不是 (aaa,)。
     未命中、空序列和单 token 序列保持不变。不能跨 pre-token 合并。
     """
-    raise NotImplementedError("TODO A3: merge_sequence")
+    result = []
+    i = 0
+    n = len(sequence)
+    while i < n:
+        if i+1 < n and sequence[i] == pair[0] and sequence[i+1] == pair[1]:
+            result.append(sequence[i] + sequence[i+1])
+            i += 2
+        else:
+            result.append(sequence[i])
+            i += 1
+    return tuple(result)
+    # raise NotImplementedError("TODO A3: merge_sequence")
 
 
 def record_merge(result: TrainingResult, pair: Pair) -> None:
@@ -40,7 +61,10 @@ def record_merge(result: TrainingResult, pair: Pair) -> None:
     连续 ID、复用已有词条和同步反向索引。merges 仍须记录本次 pair。
     不要改变已有 ID、trace 或普通字节的映射。
     """
-    raise NotImplementedError("TODO A4: record_merge")
+    raw = pair[0] + pair[1]
+    result.register_token(raw)
+    result.merges.append(pair)
+    # raise NotImplementedError("TODO A4: record_merge")
 
 
 def train(

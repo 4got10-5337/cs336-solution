@@ -28,7 +28,7 @@ def train_bpe(
     vocab_size: int,
     special_tokens: list[str],
     *,
-    variant: str = "naive",
+    variant: str = "incremental",               # 使用B版优化算法
     num_workers: int = 1,
     pattern: str = PATTERN,
     debug: bool = False,

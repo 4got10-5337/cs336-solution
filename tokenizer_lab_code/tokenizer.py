@@ -59,7 +59,20 @@ class Tokenizer:
         self.byte_to_id 提供最终 bytes -> ID 映射，可复用 A3。
         不修改词表或 merges；空 bytes 返回空列表。
         """
-        raise NotImplementedError("TODO C1: encode_pretoken")
+        from .naive import merge_sequence
+        tokens: tuple[bytes, ...] = tuple(bytes([b]) for b in raw)
+        while len(tokens) > 1:
+            best_pair = None
+            best_rank = None
+            for pair in zip(tokens, tokens[1:]):
+                rank = self.merge_ranks.get(pair)
+                if rank is not None and (best_rank is None or rank < best_rank):
+                    best_pair, best_rank = pair, rank
+            if best_pair is None:
+                break
+            tokens = merge_sequence(tokens, best_pair)
+        return [self.byte_to_id[token] for token in tokens]
+        # raise NotImplementedError("TODO C1: encode_pretoken")
 
     def encode(self, text: str) -> list[int]:
         if not isinstance(text, str):
@@ -79,7 +92,8 @@ class Tokenizer:
         不能逐个 token 解码，因为一个汉字/emoji 的字节可能分布在多个 token 中。
         空输入返回空字符串；未知 ID 抛出 KeyError，不要静默丢弃。
         """
-        raise NotImplementedError("TODO C2: decode")
+        return b"".join(self.vocab[token_id] for token_id in ids).decode("utf-8", errors="replace")
+        # raise NotImplementedError("TODO C2: decode")
 
     def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
         """教师提供：逐项编码、逐项产出，不一次性读入全部输入。

@@ -1,0 +1,2 @@
+# 测试语料按字节精确比对快照，禁止 git 做换行符转换
+tests/fixtures/tinystories_sample_5M.txt -text
