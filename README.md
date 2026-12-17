@@ -56,6 +56,35 @@ M4/M5 的上述命令只验证代码；正式提交还需加 `--submission` 检�
 
 `python -m lab_tools.submit` 会先验收再打包。不要直接运行全仓库 pytest 作为阶段验收，原测试还包含课程未要求的速度门槛与平台相关测试。
 
+## 学生实现说明
+
+以下为本仓库中由学生（蒙传旭 525033910032）新增和修改的代码文件。对应三个 commit：`d053f1b`（M1–M4 主实现）、`f9bc5aa` / `cc18afc`（M5 实验配置补充，未改代码）；`git diff 3b96687 cc18afc` 可复核全部改动。
+
+### 修改的代码（TODO 实现，共 11 个文件）
+
+| 阶段 | 文件 | 说明 |
+|---|---|---|
+| M1 | `tokenizer_lab_code/naive.py` | A 版 BPE 训练（朴素实现） |
+| M1 | `tokenizer_lab_code/incremental.py` | B 版增量 BPE（选做优化，官方 TinyStories 10K 用此版本） |
+| M1 | `tokenizer_lab_code/tokenizer.py` | 编码/解码器 |
+| M1 | `tokenizer_lab_code/api.py` | 训练入口微调 |
+| M2 | `transformer_lab_code/layers.py` | 线性层、RMSNorm、SwiGLU、嵌入 |
+| M2 | `transformer_lab_code/attention.py` | 因果自注意力 |
+| M2 | `transformer_lab_code/model.py` | Transformer 模型组装 |
+| M3 | `training_lab_code/losses.py` | 交叉熵损失 |
+| M3 | `training_lab_code/optimizer.py` | AdamW、学习率调度、梯度裁剪 |
+| M4 | `training_lab_code/data.py` | 数据采样 |
+| M4 | `training_lab_code/student.py` | 训练核心（梯度累积、checkpoint 恢复、验证） |
+| M4 | `generation_lab_code/sampling.py` | 自回归解码 |
+
+### 新增的文件
+
+- `configs/m5_sweet_rope.json` / `configs/m5_sweet_norope.json`：M5 加固实验配置（1500 步甜点区 RoPE/NoPE 对照）
+- `configs/m5_sweet_rope_seed43.json` / `configs/m5_sweet_norope_seed43.json`：第二种子（seed 43）复验配置
+- `.gitattributes`：标记语料 fixture 为二进制，防止 git autocrlf 把换行符转成 CRLF 污染分词快照
+
+实验产物（`var/` 下）与实验方法学说明见综合报告及 `var/m4_submission/`、`var/m5_submission/` 提交包；AI 使用情况见综合报告第 6 章。
+
 ## 来源
 
 基于 Stanford CS336 的 [assignment1-basics](https://github.com/stanford-cs336/assignment1-basics)。原始许可证保留于 [LICENSE](LICENSE)。课程版增加中文引导、填空框架和分阶段验收，保留核心算法的学习任务。
